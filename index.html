@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar"
+  dir="rtl">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+    <title>رحلة إلى القمر</title>
+    <link rel="preconnect"
+      href="https://fonts.googleapis.com">
+    <link rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap"
+      rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              spaceTop: '#040611',
+              spaceMid: '#0a1026',
+              spaceBottom: '#120d29',
+              gold: '#fcd34d',
+              rose: '#fb7185',
+              silver: '#e2e8f0',
+            },
+            fontFamily: {
+              cairo: ['Cairo', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background: linear-gradient(180deg, #040611 0%, #0a1026 50%, #120d29 100%);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.2; transform: scale(0.8); }
+        50% { opacity: 1; transform: scale(1.2); }
+      }
+
+      .star {
+        animation: twinkle 4s infinite ease-in-out;
+      }
+
+      .planet {
+        transition: all 0.3s ease;
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.2));
+      }
+
+      .planet.active {
+        transform: scale(1.3);
+        filter: drop-shadow(0 0 25px rgba(252, 211, 77, 0.8));
+      }
+
+      .planet.revealed {
+        filter: drop-shadow(0 0 15px currentColor);
+      }
+
+      #path-line {
+        transition: stroke-dashoffset 1s ease;
+      }
+
+      .comet {
+        position: fixed;
+        width: 12px;
+        height: 12px;
+        background: radial-gradient(circle, #fff 0%, #fcd34d 60%, rgba(252, 211, 77, 0) 100%);
+        border-radius: 50%;
+        box-shadow: 0 0 15px #fcd34d;
+        pointer-events: none;
+        opacity: 0;
+        z-index: 20;
+        transition: left 0.8s linear, top 0.8s linear;
+      }
+
+      .char-silhouette {
+        filter: brightness(0);
+        transition: filter 1.5s ease, transform 1.5s ease;
+      }
+
+      .char-revealed {
+        filter: brightness(1) drop-shadow(0 0 15px rgba(252, 211, 77, 0.8));
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+      }
+
+      .floating {
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes pulse-glow {
+        0%, 100% { box-shadow: 0 0 15px rgba(252, 211, 77, 0.4); }
+        50% { box-shadow: 0 0 35px rgba(252, 211, 77, 0.9); }
+      }
+
+      .moon-glow {
+        animation: pulse-glow 3s infinite;
+      }
+    </style>
+  </head>
+  <body class="font-cairo text-white relative">
+    <div id="comet" class="comet"></div>
+
+    <main class="relative z-10">
+      <!-- العنوان الرئيسي -->
+      <section class="min-h-screen flex flex-col items-center justify-center p-6 text-center">
+        <h1 class="text-4xl sm:text-5xl font-black mb-4 bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-600">
+          رحلة إلى القمر ✨
+        </h1>
+        <p class="text-gray-300 text-lg mb-8">دوسى على الكواكب بالترتيب</p>
+        <div class="w-12 h-12 border-2 border-yellow-400/40 rounded-full flex items-center justify-center animate-bounce">
+          ↓
+        </div>
+      </section>
+
+      <!-- حاوية النظام الشمسي والمسار -->
+      <section class="relative max-w-md mx-auto py-20 px-6">
+        <svg class="w-full h-[1800px] absolute top-10 left-0 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+          <path id="orbital-path" d="M 50 100 Q 380 300 100 500 T 320 900 T 120 1300 L 220 1700" fill="none" stroke="rgba(255, 255, 255, 0.15)" stroke-width="4" stroke-dasharray="8 8"/>
+          <path id="path-line" d="M 50 100 Q 380 300 100 500 T 320 900 T 120 1300 L 220 1700" fill="none" stroke="url(#gradient)" stroke-width="4" stroke-dasharray="1800" stroke-dashoffset="1800"/>
+          <defs>
+            <linearGradient id="gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fcd34d" />
+              <stop offset="100%" stop-color="#fb7185" />
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <!-- الكواكب والنقاط -->
+        <div class="relative space-y-72">
+          <!-- عطارد -->
+          <div class="flex flex-col items-center group cursor-pointer planet-node" data-index="0" data-x="50" data-y="100">
+            <div class="relative">
+              <div class="w-16 h-16 rounded-full bg-slate-300 shadow-lg flex items-center justify-center planet active border-2 border-white/20">
+                <div class="w-12 h-12 rounded-full bg-slate-500/50"></div>
+              </div>
+            </div>
+            <span class="mt-3 text-lg font-bold tracking-wider text-slate-300">عطارد</span>
+          </div>
+
+          <!-- الزهرة (مريم) -->
+          <div class="flex flex-col items-center group cursor-pointer planet-node" data-index="1" data-x="230" data-y="500">
+            <div class="relative">
+              <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-600 to-rose-400 shadow-lg flex items-center justify-center planet border-2 border-white/20">
+              </div>
+            </div>
+            <span class="mt-3 text-lg font-bold tracking-wider text-rose-300">الزهرة</span>
+          </div>
+
+          <!-- الأرض -->
+          <div class="flex flex-col items-center group cursor-pointer planet-node" data-index="2" data-x="100" data-y="900">
+            <div class="relative">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-600 to-green-400 shadow-lg flex items-center justify-center planet border-2 border-white/20">
+              </div>
+            </div>
+            <span class="mt-3 text-lg font-bold tracking-wider text-blue-300">الأرض</span>
+          </div>
+
+          <!-- المريخ -->
+          <div class="flex flex-col items-center group cursor-pointer planet-node" data-index="3" data-x="320" data-y="1300">
+            <div class="relative">
+              <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-red-600 to-amber-500 shadow-lg flex items-center justify-center planet border-2 border-white/20">
+              </div>
+            </div>
+            <span class="mt-3 text-lg font-bold tracking-wider text-red-300">المريخ</span>
+          </div>
+
+          <!-- المشتري -->
+          <div class="flex flex-col items-center group cursor-pointer planet-node" data-index="4" data-x="220" data-y="1700">
+            <div class="relative">
+              <div class="w-24 h-24 rounded-full bg-amber-700 shadow-lg flex items-center justify-center planet border-2 border-white/20">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-r from-amber-800 via-amber-600 to-amber-900 border-x-4 border-amber-900/60"></div>
+              </div>
+            </div>
+            <span class="mt-3 text-lg font-bold tracking-wider text-amber-300">المشتري</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- المشهد الختامي للقمر -->
+      <section id="moon-section" class="min-h-screen flex flex-col items-center justify-center p-6 text-center opacity-0 transition-opacity duration-1000 pointer-events-none mt-20">
+        <!-- القمر التفاعلي -->
+        <div id="moon-trigger" class="cursor-pointer relative mb-12 transform hover:scale-105 transition-transform">
+          <div class="w-44 h-44 rounded-full bg-gradient-to-b from-yellow-100 via-amber-200 to-amber-600 moon-glow flex items-center justify-center shadow-2xl">
+            <div class="w-36 h-36 rounded-full bg-amber-100/20 absolute top-3 left-4"></div>
+          </div>
+        </div>
+
+        <!-- الشخصيات (ظل ثم كشف) -->
+        <div class="relative w-72 h-44 flex items-center justify-center my-6">
+          <svg id="characters" class="w-full h-full char-silhouette" viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg">
+            <!-- الهلال -->
+            <path d="M 50 150 A 90 90 0 1 1 250 150 A 100 100 0 1 0 50 150 Z" fill="#fcd34d"/>
+            <!-- الفتاة -->
+            <ellipse cx="110" cy="95" rx="15" ry="18" fill="#fff"/>
+            <path d="M 95 105 Q 110 135 125 105" fill="#fff" stroke="#fcd34d" stroke-width="2"/>
+            <circle cx="103" cy="93" r="1.5" fill="#1e293b"/>
+            <circle cx="117" cy="93" r="1.5" fill="#1e293b"/>
+            <path d="M 85 115 Q 110 145 145 110" fill="#fff"/>
+            <!-- الشاب -->
+            <ellipse cx="170" cy="95" rx="15" ry="18" fill="#fff"/>
+            <path d="M 155 105 Q 170 135 185 105" fill="#fff" stroke="#fcd34d" stroke-width="2"/>
+            <circle cx="163" cy="93" r="1.5" fill="#1e293b"/>
+            <circle cx="177" cy="93" r="1.5" fill="#1e293b"/>
+            <path d="M 145 115 Q 170 145 205 110" fill="#fff"/>
+          </svg>
+        </div>
+
+        <!-- تاريخ الميلاد -->
+        <div class="flex items-center justify-center gap-4 bg-white/5 backdrop-blur-md px-6 py-3 rounded-full border border-white/10 mb-6 shadow-lg">
+          <span class="text-blue-200 font-bold">07 / 10 / 2004</span>
+          <span class="text-rose-500 text-xl floating">🤍</span>
+          <span class="text-rose-200 font-bold">16 / 10 / 2005</span>
+        </div>
+
+        <!-- رسالة الحب -->
+        <div class="max-w-md bg-gradient-to-b from-white/10 to-white/5 backdrop-blur-lg p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
+          <p class="text-xl sm:text-2xl font-bold leading-relaxed text-yellow-100">
+            وصلتي للقمر... <br/>
+            <span class="text-rose-300 block mt-2">بس القمر هو انتي 🤍</span>
+          </p>
+        </div>
+
+        <button onclick="restartJourney()" class="mt-8 px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-sm text-gray-300 transition-all">
+          إعادة الرحلة 🔄
+        </button>
+      </section>
+    </main>
+
+    <!-- نافذة كوكب الزهرة (مريم) -->
+    <div id="venus-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-500">
+      <div class="max-w-md w-full bg-gradient-to-b from-slate-900 to-rose-950/80 border-2 border-rose-400/40 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-12 -right-12 w-24 h-24 bg-rose-500/20 rounded-full blur-2xl"></div>
+        <p class="text-white text-lg leading-relaxed text-center font-semibold mb-6">
+          انتي اجمل و احلي مريم في دونيا و ديمن هتفضل كل حاجه في حياتي وانتي بجد كل حاجه بحبك بجد يا مريم و ان شاء الله ربنا يتمم علي خير يارب ربنا يخليكي و يحميكي يا اجمل و احلي مريم و تفضلي متفوقه علي طول يارب 🤍
+        </p>
+        <button id="venus-continue" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold rounded-xl shadow-lg hover:opacity-90 transition-opacity">
+          كمّلي الرحلة ✨
+        </button>
+      </div>
+    </div>
+
+    <!-- السحب النجمية في الخلفية -->
+    <div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+      <div class="absolute top-1/4 left-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl"></div>
+      <div class="absolute bottom-1/3 right-10 w-80 h-80 bg-rose-500/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <script>
+      let currentStep = 0;
+      const nodes = Array.from(document.querySelectorAll('.planet-node'));
+      const pathLine = document.getElementById('path-line');
+      const comet = document.getElementById('comet');
+      const venusModal = document.getElementById('venus-modal');
+      const venusBtn = document.getElementById('venus-continue');
+      const moonSection = document.getElementById('moon-section');
+      const moonTrigger = document.getElementById('moon-trigger');
+      const charSvg = document.getElementById('characters');
+
+      const totalLength = pathLine.getTotalLength();
+      pathLine.style.strokeDashoffset = totalLength;
+
+      function updatePath() {
+        const progress = currentStep / (nodes.length - 1);
+        const offset = totalLength - (totalLength * progress);
+        pathLine.style.strokeDashoffset = offset;
+      }
+
+      function moveComet(targetIndex, callback) {
+        const targetNode = nodes[targetIndex];
+        const rect = targetNode.getBoundingClientRect();
+        
+        comet.style.left = (rect.left + rect.width/2 - 6) + 'px';
+        comet.style.top = (rect.top + rect.height/2 - 6) + 'px';
+        comet.style.opacity = '1';
+
+        setTimeout(() => {
+          comet.style.opacity = '0';
+          if (callback) callback();
+        }, 800);
+      }
+
+      function scrollToNode(index) {
+        if(index < nodes.length) {
+          nodes[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          moonSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      nodes.forEach((node, index) => {
+        node.addEventListener('click', () => {
+          if (index !== currentStep && index !== 0) return; 
+
+          // كشف الكوكب الحالي
+          node.querySelector('.planet').classList.add('revealed', 'active');
+
+          if (index === 1) { // الزهرة
+            moveComet(1, () => {
+              venusModal.classList.remove('opacity-0', 'pointer-events-none');
+            });
+          } else {
+            advanceToNext(index);
+          }
+        });
+      });
+
+      venusBtn.addEventListener('click', () => {
+        venusModal.classList.add('opacity-0', 'pointer-events-none');
+        advanceToNext(1);
+      });
+
+      function advanceToNext(index) {
+        currentStep = index + 1;
+        updatePath();
+
+        if (currentStep < nodes.length) {
+          moveComet(currentStep, () => {
+            nodes[currentStep].querySelector('.planet').classList.add('active');
+            scrollToNode(currentStep);
+          });
+        } else {
+          // الوصول للقمر
+          moveComet(nodes.length - 1, () => {
+            moonSection.classList.remove('opacity-0', 'pointer-events-none');
+            moonSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        }
+      }
+
+      // تفعيل القمر والشخصيات
+      moonTrigger.addEventListener('click', () => {
+        charSvg.classList.add('char-revealed');
+      });
+
+      function restartJourney() {
+        currentStep = 0;
+        updatePath();
+        venusModal.classList.add('opacity-0', 'pointer-events-none');
+        moonSection.classList.add('opacity-0', 'pointer-events-none');
+        charSvg.classList.remove('char-revealed');
+        nodes.forEach(n => n.querySelector('.planet').classList.remove('active', 'revealed'));
+        nodes[0].querySelector('.planet').classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // تهيئة النجوم
+      const starCount = 60;
+      const body = document.body;
+      for(let i=0; i<starCount; i++) {
+        const star = document.createElement('div');
+        star.style.position = 'fixed';
+        star.style.width = (Math.random() * 3 + 1) + 'px';
+        star.style.height = star.style.width;
+        star.style.backgroundColor = 'white';
+        star.style.borderRadius = '50%';
+        star.style.top = Math.random() * 100 + 'vh';
+        star.style.left = Math.random() * 100 + 'vw';
+        star.classList.add('star');
+        star.style.animationDelay = Math.random() * 4 + 's';
+        body.appendChild(star);
+      }
+    </script>
+  </body>
+</html>
